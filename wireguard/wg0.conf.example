@@ -1,0 +1,15 @@
+# WireGuard road-warrior config (OPNsense as server). Copy to wg0.conf and
+# replace key material + endpoint. Keys generated with `wg genkey | tee priv | wg pubkey`.
+[Interface]
+Address = 10.10.99.2/32
+PrivateKey = <CLIENT_PRIVATE_KEY>
+DNS = 10.10.10.1
+
+[Peer]
+# OPNsense WireGuard endpoint
+PublicKey = <SERVER_PUBLIC_KEY>
+PresharedKey = <PRESHARED_KEY>
+Endpoint = vpn.armandorodriguez.cloud:51820
+# Split tunnel: only route the lab/trusted subnets over the VPN
+AllowedIPs = 10.10.10.0/24, 10.10.30.0/24
+PersistentKeepalive = 25

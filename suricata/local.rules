@@ -1,0 +1,12 @@
+# Custom Suricata rules for the lab (sid range 1000000+ reserved for local use).
+# Deployed on the OPNsense WAN/LAN interface via the Suricata plugin.
+
+alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:"LOCAL ICMP ping from external"; itype:8; sid:1000001; rev:1;)
+
+alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:"LOCAL Inbound SSH attempt from WAN"; flow:to_server,new; sid:1000002; rev:1;)
+
+# IoT VLAN should never talk to the trusted VLAN
+alert ip 10.10.40.0/24 any -> 10.10.10.0/24 any (msg:"LOCAL IoT VLAN -> Trusted VLAN (policy violation)"; sid:1000003; rev:1;)
+
+# Detect cleartext credentials over HTTP basic auth
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"LOCAL HTTP Basic Auth in cleartext"; http.header; content:"Authorization|3a| Basic"; nocase; sid:1000004; rev:1;)
